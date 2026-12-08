@@ -1073,28 +1073,8 @@
     bgMusic.setAttribute('playsinline', '');
     bgMusic.setAttribute('webkit-playsinline', '');
     
-    // Handle multiple audio formats for cross-browser compatibility
-    const audioSrc = C.music.src;
-    if (audioSrc.endsWith('.webm')) {
-      // Create source elements to support fallback formats
-      bgMusic.innerHTML = '';
-      
-      // Try to load MP3 fallback for iOS/Safari
-      const mp3Src = audioSrc.replace('.webm', '.mp3');
-      const sourceMP3 = document.createElement('source');
-      sourceMP3.src = mp3Src;
-      sourceMP3.type = 'audio/mpeg';
-      bgMusic.appendChild(sourceMP3);
-      
-      // Keep WebM for browsers that support it
-      const sourceWebM = document.createElement('source');
-      sourceWebM.src = audioSrc;
-      sourceWebM.type = 'audio/webm';
-      bgMusic.appendChild(sourceWebM);
-    } else {
-      bgMusic.src = audioSrc;
-    }
-    
+    // Set the audio source directly (MP3 works on all devices)
+    bgMusic.src = C.music.src;
     bgMusic.volume = C.music.volume != null ? C.music.volume : 0.45;
     bgMusic.preload = 'auto'; // Load full audio for immediate playback
     playerBtn.hidden = false;

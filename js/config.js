@@ -272,7 +272,7 @@ const SITE_CONFIG = {
 
   /* ---- Background Music ------------------------------------------------- */
   music: {
-    src: 'audio/music.webm',
+    src: 'audio/music.mp3',
     volume: 0.45,
   },
 
