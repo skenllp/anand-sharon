@@ -1064,23 +1064,72 @@
   const iconPlay = $('#icon-play');
   const iconPause = $('#icon-pause');
   let playing = false;
+  let userInteracted = false;
 
   if (C.music?.src && playerBtn && bgMusic) {
-    bgMusic.src = C.music.src;
+    // Set iOS-specific attributes for better mobile compatibility
+    bgMusic.setAttribute('playsinline', '');
+    bgMusic.setAttribute('webkit-playsinline', '');
+    
+    // Handle multiple audio formats for cross-browser compatibility
+    const audioSrc = C.music.src;
+    if (audioSrc.endsWith('.webm')) {
+      // Create source elements to support fallback formats
+      bgMusic.innerHTML = '';
+      
+      // Try to load MP3 fallback for iOS/Safari
+      const mp3Src = audioSrc.replace('.webm', '.mp3');
+      const sourceMP3 = document.createElement('source');
+      sourceMP3.src = mp3Src;
+      sourceMP3.type = 'audio/mpeg';
+      bgMusic.appendChild(sourceMP3);
+      
+      // Keep WebM for browsers that support it
+      const sourceWebM = document.createElement('source');
+      sourceWebM.src = audioSrc;
+      sourceWebM.type = 'audio/webm';
+      bgMusic.appendChild(sourceWebM);
+    } else {
+      bgMusic.src = audioSrc;
+    }
+    
     bgMusic.volume = C.music.volume != null ? C.music.volume : 0.45;
-    bgMusic.preload = 'auto';
+    bgMusic.preload = 'metadata'; // Changed from 'auto' to 'metadata' for mobile data savings
     playerBtn.hidden = false;
 
-    playerBtn.addEventListener('click', () => {
+    // Detect user interaction to unlock audio on mobile
+    const unlockAudio = () => {
+      if (userInteracted) return;
+      userInteracted = true;
+      // Try to load audio after first user interaction
+      bgMusic.load();
+    };
+    
+    document.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
+    document.addEventListener('click', unlockAudio, { once: true, passive: true });
+
+    playerBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      
       if (!playing) {
-        bgMusic.play().then(() => {
-          playing = true;
-          playerBtn.classList.add('playing');
-          if (iconPlay) iconPlay.style.display = 'none';
-          if (iconPause) iconPause.style.display = 'block';
-        }).catch((error) => {
-          console.warn('Unable to play background music:', error);
-        });
+        // Reset and try to play
+        const playPromise = bgMusic.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            playing = true;
+            playerBtn.classList.add('playing');
+            if (iconPlay) iconPlay.style.display = 'none';
+            if (iconPause) iconPause.style.display = 'block';
+          }).catch((error) => {
+            console.warn('Unable to play background music:', error);
+            // Try loading again on mobile
+            bgMusic.load();
+            setTimeout(() => {
+              bgMusic.play().catch(e => console.warn('Retry failed:', e));
+            }, 100);
+          });
+        }
       } else {
         bgMusic.pause();
         playing = false;
@@ -1096,29 +1145,48 @@
       if (iconPlay) iconPlay.style.display = 'none';
       if (iconPause) iconPause.style.display = 'block';
     });
+    
     bgMusic.addEventListener('pause', () => {
       playing = false;
       playerBtn.classList.remove('playing');
       if (iconPlay) iconPlay.style.display = 'block';
       if (iconPause) iconPause.style.display = 'none';
     });
-    bgMusic.addEventListener('error', () => {
-      const source = bgMusic.currentSrc || bgMusic.src;
-      console.warn('Background music could not be loaded:', source);
+    
+    bgMusic.addEventListener('ended', () => {
+      playing = false;
+      playerBtn.classList.remove('playing');
+      if (iconPlay) iconPlay.style.display = 'block';
+      if (iconPause) iconPause.style.display = 'none';
     });
+    
+    bgMusic.addEventListener('error', (e) => {
+      const source = bgMusic.currentSrc || bgMusic.src;
+      console.warn('Background music could not be loaded:', source, e);
+      // Try loading on next interaction
+      userInteracted = false;
+    });
+    
+    // Initial load attempt
     bgMusic.load();
   }
 
   function tryStartMusicOnOpen() {
     if (!C.music?.src || !bgMusic || playing) return;
-    bgMusic.play().then(() => {
-      playing = true;
-      if (playerBtn) playerBtn.classList.add('playing');
-      if (iconPlay) iconPlay.style.display = 'none';
-      if (iconPause) iconPause.style.display = 'block';
-    }).catch((error) => {
-      console.warn('Background music was blocked until the next interaction:', error);
-    });
+    // Don't auto-start on mobile to respect user data and browser policies
+    if (isMobile) return;
+    
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        playing = true;
+        if (playerBtn) playerBtn.classList.add('playing');
+        if (iconPlay) iconPlay.style.display = 'none';
+        if (iconPause) iconPause.style.display = 'block';
+      }).catch((error) => {
+        console.warn('Background music was blocked until the next interaction:', error);
+      });
+    }
   }
 
   /* ========================================================================
