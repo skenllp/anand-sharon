@@ -841,14 +841,21 @@ img, svg {
 }
 
 .ayah__frame {
-  max-width: 980px;
+  max-width: 1020px;
   width: 100%;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
-  gap: clamp(2rem, 5vw, 4.5rem);
+  gap: clamp(2rem, 5vw, 4rem);
   align-items: center;
   text-align: center;
+  padding: clamp(28px, 4.5vw, 48px) clamp(20px, 4vw, 44px);
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(250, 247, 239, 0.07), rgba(34, 28, 23, 0.55));
+  border: 1px solid rgba(241, 223, 156, 0.32);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .ayah__copy {
@@ -915,68 +922,64 @@ img, svg {
 
 .ayah__card {
   position: relative;
-  width: min(88%, 350px);
+  width: min(86%, 350px);
   margin: 0 auto;
   padding: 12px;
-  border: 1px solid rgba(241, 223, 156, 0.45);
-  border-radius: 20px;
-  background: linear-gradient(155deg, rgba(250, 247, 239, 0.08), rgba(48, 43, 37, 0.55));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(241, 223, 156, 0.55);
+  background: linear-gradient(160deg, #FAF7EF 0%, #F3EDE0 60%, #EAE1CE 100%);
+  color: var(--espresso);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.48);
 }
 
 .ayah__card::before {
   content: '';
   position: absolute;
-  inset: -10px 10px 10px -10px;
-  border: 1px solid rgba(241, 223, 156, 0.22);
-  border-radius: 20px;
+  inset: -12px 12px 12px -12px;
+  border: 1px solid rgba(241, 223, 156, 0.30);
   pointer-events: none;
 }
 
 .ayah__card-inner {
   position: relative;
-  padding: clamp(28px, 4vw, 40px) clamp(20px, 3vw, 28px);
-  border-radius: 14px;
-  border: 1px solid rgba(200, 164, 77, 0.34);
-  background: radial-gradient(circle at 50% 25%, rgba(241, 223, 156, 0.12), transparent 68%);
+  padding: clamp(28px, 4vw, 38px) clamp(18px, 3vw, 26px);
+  border: 1px solid rgba(200, 164, 77, 0.45);
+  background: radial-gradient(circle at 50% 20%, rgba(241, 223, 156, 0.25), transparent 68%);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ayah__card-corner {
   position: absolute;
   width: 14px;
   height: 14px;
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   border-style: solid;
   opacity: 0.7;
   pointer-events: none;
 }
 
-.ayah__card-corner--tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
-.ayah__card-corner--tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
-.ayah__card-corner--bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
-.ayah__card-corner--br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+.ayah__card-corner--tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; }
+.ayah__card-corner--tr { top: 8px; right: 8px; border-width: 1px 1px 0 0; }
+.ayah__card-corner--bl { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; }
+.ayah__card-corner--br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; }
 
 .ayah__card-eyebrow {
-  font-size: 10.5px;
-  letter-spacing: 0.32em;
+  font-size: 10px;
+  letter-spacing: 0.34em;
   text-transform: uppercase;
-  color: var(--butter);
-  opacity: 0.9;
+  color: var(--choc);
+  font-weight: 500;
 }
 
 .ayah__card-monogram {
   font-family: var(--font-display);
-  font-size: clamp(34px, 4.5vw, 44px);
+  font-size: clamp(32px, 4.2vw, 40px);
   font-weight: 400;
   letter-spacing: 0.08em;
-  color: var(--ivory);
+  color: var(--espresso);
   line-height: 1.1;
   margin-top: 2px;
 }
@@ -984,30 +987,50 @@ img, svg {
 .ayah__card-monogram span {
   font-family: var(--font-serif);
   font-style: italic;
-  color: var(--gold);
+  color: var(--gold-dark);
   font-size: 0.78em;
 }
 
 .ayah__card-names {
   font-family: var(--font-script);
-  font-size: clamp(32px, 4.2vw, 40px);
-  color: var(--butter);
-  line-height: 1.2;
+  font-size: clamp(32px, 4.4vw, 40px);
+  color: var(--choc);
+  line-height: 1.15;
+}
+
+.ayah__card .divider-diamond span {
+  background: linear-gradient(90deg, transparent, rgba(140, 104, 40, 0.55));
+}
+
+.ayah__card .divider-diamond span:last-child {
+  background: linear-gradient(270deg, transparent, rgba(140, 104, 40, 0.55));
+}
+
+.ayah__card .divider-diamond i {
+  border-color: var(--gold-dark);
 }
 
 .ayah__card-dates {
   font-family: var(--font-serif);
-  font-size: 15.5px;
-  letter-spacing: 0.2em;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ivory);
+  color: var(--espresso);
+}
+
+.ayah__card-events {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  line-height: 1.5;
 }
 
 .ayah__card-meta {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 14.5px;
-  color: rgba(250, 247, 239, 0.78);
+  font-size: 14px;
+  color: var(--choc);
   margin-top: 2px;
 }
 
@@ -1017,7 +1040,7 @@ img, svg {
     max-width: 600px;
   }
   .ayah__card {
-    width: min(86%, 320px);
+    width: min(84%, 320px);
   }
 }
 
@@ -2379,7 +2402,17 @@ img, svg {
 }
 
 .guestbook__head {
-  margin-bottom: clamp(22px, 3.5vw, 32px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  text-align: left;
+  margin-bottom: clamp(22px, 3.5vw, 30px);
+}
+
+.guestbook__head-copy {
+  flex: 1 1 320px;
 }
 
 .guestbook__eyebrow {
@@ -2394,26 +2427,31 @@ img, svg {
 .guestbook__title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(28px, 4.5vw, 44px);
+  font-size: clamp(28px, 4.5vw, 42px);
   color: var(--ivory);
-  letter-spacing: 0.02em;
-  margin-bottom: 10px;
+  letter-spacing: 0.01em;
+  margin-bottom: 8px;
+}
+
+.guestbook__title span {
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-style: italic;
 }
 
 .guestbook__sub {
   max-width: 480px;
-  margin-inline: auto;
   font-size: 13.5px;
-  line-height: 1.65;
-  color: rgba(250, 247, 239, 0.78);
-  margin-bottom: 16px;
+  line-height: 1.6;
+  color: rgba(250, 247, 239, 0.76);
+  margin-bottom: 0;
 }
 
 .guestbook__badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 16px;
+  padding: 7px 16px;
   border-radius: 999px;
   font-size: 10.5px;
   letter-spacing: 0.22em;
@@ -2421,6 +2459,7 @@ img, svg {
   color: var(--butter);
   background: rgba(200, 164, 77, 0.14);
   border: 1px solid rgba(200, 164, 77, 0.38);
+  white-space: nowrap;
 }
 
 .guestbook__grid {
@@ -2439,6 +2478,7 @@ img, svg {
 
 .guestbook__card {
   position: relative;
+  min-height: 116px;
   padding: clamp(16px, 2.5vw, 22px) clamp(14px, 2.2vw, 22px) clamp(18px, 2.6vw, 24px);
   border-radius: 16px;
   background: rgba(250, 247, 239, 0.07);
@@ -2447,8 +2487,8 @@ img, svg {
   -webkit-backdrop-filter: blur(8px);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 12px;
   transition: transform 0.35s var(--ease), border-color 0.35s ease, background 0.35s ease;
 }
 

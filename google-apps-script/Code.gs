@@ -1,37 +1,15 @@
 /**
- * RSVP & Guestbook backend for the Anand & Sharon wedding invitation (Google Apps Script).
- * - RSVP submissions append to "RSVP Responses".
- * - Guestbook wishes append to "Guestbook Wishes" with Status = "Approved" for instant display.
- * - GET ?action=wishes returns rows where Status is "Approved" (anonymously by default).
+ * RSVP backend for the Anand & Sharon wedding invitation (Google Apps Script).
+ * Appends each RSVP to the "RSVP Responses" sheet and optionally emails notifications.
+ * (Guestbook wishes are handled separately via Firebase Realtime Database.)
  */
-const RSVP_SHEET_NAME = 'RSVP Responses';
-const GUESTBOOK_SHEET_NAME = 'Guestbook Wishes';
-const NOTIFY_EMAIL = ''; // Optional: add an email address to receive notifications
+const SHEET_NAME = 'RSVP Responses';
+const NOTIFY_EMAIL = ''; // Optional: add an email address to receive RSVP notifications
 
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
-
-    if (d.type === 'guestbook') {
-      const wish = sanitizeText_(d.wish, 500);
-      if (!wish) {
-        return json_({ result: 'error', error: 'Wish message is required.' });
-      }
-      const name = sanitizeText_(d.name, 60) || 'Anonymous';
-      const gbSheet = getGuestbookSheet_();
-      gbSheet.appendRow([new Date(), name, wish, 'Approved']);
-
-      if (NOTIFY_EMAIL) {
-        MailApp.sendEmail(
-          NOTIFY_EMAIL,
-          'New Guestbook Wish',
-          'From: ' + name + '\nWish: ' + wish
-        );
-      }
-      return json_({ result: 'success', approved: true });
-    }
-
-    const sheet = getRsvpSheet_();
+    const sheet = getSheet_();
     sheet.appendRow([
       new Date(),
       d.name || '',
@@ -62,37 +40,8 @@ function doPost(e) {
   }
 }
 
-function doGet(e) {
-  try {
-    const action = e && e.parameter && e.parameter.action;
-    if (action === 'wishes') {
-      const gbSheet = getGuestbookSheet_();
-      const rows = gbSheet.getDataRange().getValues();
-      const approved = [];
-      for (let i = rows.length - 1; i >= 1; i--) {
-        const status = String(rows[i][3] || '').trim().toLowerCase();
-        const wish = String(rows[i][2] || '').trim();
-        if (status === 'approved' && wish) {
-          approved.push({
-            wish: wish,
-            createdAt: rows[i][0] ? new Date(rows[i][0]).toISOString() : ''
-          });
-        }
-      }
-      return json_({ result: 'success', count: approved.length, wishes: approved });
-    }
-    return ContentService.createTextOutput('Anand & Sharon RSVP & Guestbook endpoint is live.');
-  } catch (err) {
-    return json_({ result: 'error', error: String(err) });
-  }
-}
-
-function sanitizeText_(val, maxLen) {
-  return String(val || '')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
-    .replace(/[<>]/g, '')
-    .trim()
-    .slice(0, maxLen);
+function doGet() {
+  return ContentService.createTextOutput('Anand & Sharon RSVP endpoint is live.');
 }
 
 function json_(o) {
@@ -101,11 +50,11 @@ function json_(o) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function getRsvpSheet_() {
+function getSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let s = ss.getSheetByName(RSVP_SHEET_NAME);
+  let s = ss.getSheetByName(SHEET_NAME);
   if (!s) {
-    s = ss.insertSheet(RSVP_SHEET_NAME);
+    s = ss.insertSheet(SHEET_NAME);
     s.appendRow([
       'Timestamp',
       'Name',
@@ -116,17 +65,6 @@ function getRsvpSheet_() {
       'Wedding Reception',
       'Wishes'
     ]);
-    s.setFrozenRows(1);
-  }
-  return s;
-}
-
-function getGuestbookSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let s = ss.getSheetByName(GUESTBOOK_SHEET_NAME);
-  if (!s) {
-    s = ss.insertSheet(GUESTBOOK_SHEET_NAME);
-    s.appendRow(['Timestamp', 'Name', 'Wish', 'Status']);
     s.setFrozenRows(1);
   }
   return s;

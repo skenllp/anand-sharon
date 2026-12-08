@@ -147,6 +147,8 @@ const SITE_CONFIG = {
       },
       venue: null, // Set { name, area, full } once church name is confirmed
       venuePendingText: 'Church venue awaiting confirmation.',
+      venueImage: 'images/events/christian-church.webp',
+      venueImageAlt: 'Christian Wedding Ceremony church venue',
       mapUrl: 'https://share.google/PBHYbjsV910EuMS0o',
       directionsUrl: 'https://share.google/PBHYbjsV910EuMS0o',
       embedMapUrl: null,
@@ -309,15 +311,14 @@ const SITE_CONFIG = {
      ---------------------------------------------------------------------- */
   rsvpEndpoint: 'https://script.google.com/macros/s/AKfycbyBrXaJvEAiZLkzAiAetLReZlvBlmWRSotwpuK9vhsMeIC7tDW-VdkaUtBEBaAJQBfdJg/exec',
 
-  /* ---- Wishes & Blessings Guestbook -------------------------------------
-     Uses the same Google Apps Script endpoint when updated with Code.gs,
-     or set a dedicated guestbookEndpoint URL.
+  /* ---- Wishes & Blessings Guestbook (Cloud Firestore) -------------------
+     Uses Cloud Firestore REST API for project `anand-sharon`.
+     RSVP remains on Google Sheets via `rsvpEndpoint` above.
      ---------------------------------------------------------------------- */
   guestbook: {
-    endpoint: 'https://script.google.com/macros/s/AKfycbyBrXaJvEAiZLkzAiAetLReZlvBlmWRSotwpuK9vhsMeIC7tDW-VdkaUtBEBaAJQBfdJg/exec',
+    firestoreProjectId: 'anand-sharon',
     background: 'images/couple/portrait-1400.webp',
     eyebrow: 'GUEST BOOK',
-    heading: 'Wishes & blessings',
     subtitle: 'Anonymous notes from the people who love us, gathered with gratitude.',
     initialCount: 6,
     maxChars: 500,

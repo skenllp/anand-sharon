@@ -915,17 +915,19 @@
   })();
 
   /* ========================================================================
-     10. WISHES & BLESSINGS GUESTBOOK
+     10. WISHES & BLESSINGS GUESTBOOK (Cloud Firestore)
      ======================================================================== */
   (function initGuestbook() {
     const gb = C.guestbook || {};
-    const endpoint = gb.endpoint || C.rsvpEndpoint || '';
+    const projectId = (gb.firestoreProjectId || '').trim();
+    const wishesUrl = projectId
+      ? `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/wishes`
+      : '';
     const initialCount = Number(gb.initialCount) || 6;
     const maxChars = Number(gb.maxChars) || 500;
 
     const bgEl = $('#guestbookBg');
     const eyebrowEl = $('#guestbookEyebrow');
-    const titleEl = $('#guestbookTitle');
     const subEl = $('#guestbookSub');
     const badgeEl = $('#guestbookCountBadge');
     const gridEl = $('#guestbookGrid');
@@ -949,7 +951,6 @@
 
     if (bgEl && gb.background) bgEl.style.backgroundImage = `url('${gb.background}')`;
     if (eyebrowEl && gb.eyebrow) eyebrowEl.textContent = gb.eyebrow;
-    if (titleEl && gb.heading) titleEl.textContent = gb.heading;
     if (subEl && gb.subtitle) subEl.textContent = gb.subtitle;
     if (wishTextEl) wishTextEl.maxLength = maxChars;
 
@@ -1000,35 +1001,32 @@
     }
 
     async function loadWishes() {
-      if (!endpoint) {
+      if (!wishesUrl) {
         renderWishes([]);
         if (noticeEl) {
           noticeEl.hidden = false;
-          noticeEl.textContent = 'Guestbook backend configuration is pending.';
+          noticeEl.textContent = 'Firebase guestbook URL is pending configuration in js/config.js.';
         }
         return;
       }
 
       try {
-        const sep = endpoint.includes('?') ? '&' : '?';
-        const res = await fetch(`${endpoint}${sep}action=wishes`, { method: 'GET' });
-        const text = await res.text();
-        let data = null;
-        try {
-          data = JSON.parse(text);
-        } catch (_) {
-          data = null;
-        }
-        if (data && data.result === 'success' && Array.isArray(data.wishes)) {
-          renderWishes(data.wishes);
-          if (noticeEl) noticeEl.hidden = true;
-        } else {
-          renderWishes([]);
-          if (noticeEl) {
-            noticeEl.hidden = false;
-            noticeEl.textContent = 'Live wishes will appear here once the updated guestbook backend is deployed.';
-          }
-        }
+        const res = await fetch(`${wishesUrl}?pageSize=200`, { method: 'GET' });
+        if (!res.ok) throw new Error('Failed to load wishes');
+        const raw = await res.json();
+        const docs = raw && Array.isArray(raw.documents) ? raw.documents : [];
+        const items = docs
+          .map((doc) => {
+            const f = doc.fields || {};
+            const wish = f.wish && typeof f.wish.stringValue === 'string' ? f.wish.stringValue.trim() : '';
+            const approved = f.approved && typeof f.approved.booleanValue === 'boolean' ? f.approved.booleanValue : true;
+            const createdAt = f.createdAt ? Number(f.createdAt.integerValue || f.createdAt.doubleValue || 0) : 0;
+            return { wish, approved, createdAt };
+          })
+          .filter((item) => item.wish && item.approved !== false)
+          .sort((a, b) => b.createdAt - a.createdAt);
+        renderWishes(items);
+        if (noticeEl) noticeEl.hidden = true;
       } catch (_) {
         renderWishes([]);
         if (noticeEl) {
@@ -1090,11 +1088,11 @@
         e.preventDefault();
         if (isSubmitting) return;
 
-        if (!endpoint) {
+        if (!wishesUrl) {
           if (wishStatusEl) {
             wishStatusEl.hidden = false;
             wishStatusEl.className = 'gb-form__status bad';
-            wishStatusEl.textContent = 'Guestbook submissions are pending backend configuration.';
+            wishStatusEl.textContent = 'Guestbook submissions are pending Firebase configuration.';
           }
           return;
         }
@@ -1128,18 +1126,21 @@
         if (wishStatusEl) wishStatusEl.hidden = true;
 
         try {
-          const res = await fetch(endpoint, {
+          const res = await fetch(wishesUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              type: 'guestbook',
-              name: cleanName || 'Anonymous',
-              wish: cleanWish,
-              submittedAt: new Date().toISOString(),
+              fields: {
+                name: { stringValue: cleanName || 'Anonymous' },
+                wish: { stringValue: cleanWish },
+                approved: { booleanValue: true },
+                createdAt: { integerValue: String(Date.now()) },
+              },
             }),
           });
+          if (!res.ok) throw new Error('Submission failed');
           const data = await res.json();
-          if (data && data.result === 'success') {
+          if (data && data.name) {
             lastSubmittedKey = dedupKey;
             wishForm.reset();
             if (wishCountEl) wishCountEl.textContent = `0 / ${maxChars}`;
@@ -1150,7 +1151,7 @@
             }
             loadWishes();
           } else {
-            throw new Error((data && data.error) || 'Submission failed');
+            throw new Error('Submission failed');
           }
         } catch (_) {
           if (wishStatusEl) {
