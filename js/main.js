@@ -342,11 +342,12 @@
 
       const venueHTML = ev.venue
         ? `<div class="event-venue"><b>${esc(ev.venue.name)}</b>${ev.venue.area ? `, ${esc(ev.venue.area)}` : ''}</div>`
-        : '';
+        : (ev.venuePendingText ? `<div class="event-venue event-venue--pending">${esc(ev.venuePendingText)}</div>` : '');
 
       const actions = [];
-      if (ev.mapUrl) actions.push(`<a class="btn" target="_blank" rel="noopener" href="${esc(ev.mapUrl)}">Open Maps</a>`);
-      if (ev.directionsUrl) actions.push(`<a class="btn" target="_blank" rel="noopener" href="${esc(ev.directionsUrl)}">Navigate →</a>`);
+      if (ev.directionsUrl || ev.mapUrl) {
+        actions.push(`<a class="btn" target="_blank" rel="noopener" href="${esc(ev.directionsUrl || ev.mapUrl)}">Get Directions →</a>`);
+      }
       if (ev.date?.iso && ev.time?.start) {
         actions.push(`<button type="button" class="btn solid" data-ics="${esc(ev.id)}">Add To Calendar ⬇</button>`);
       }
@@ -495,102 +496,111 @@
   }
 
   /* ========================================================================
-     6. ANIMATED PHOTO WALL + LIGHTBOX (Jishnu & Vibha)
+     6. COMPACT EDITORIAL PHOTO ALBUM + LIGHTBOX
      ======================================================================== */
-  const photoWall = $('#photoWall');
-  function renderPhotoWall() {
-    if (!photoWall || !Array.isArray(C.gallery)) return;
-    photoWall.innerHTML = C.gallery.map((g, idx) => `
-      <figure class="photo-card photo-card--${esc(g.size || 'md')} photo-tile"
-        data-enter="${esc(g.enter || 'up')}"
-        data-speed="${esc(g.speed || '0.04')}"
-        data-index="${idx}"
-        style="--rot:${esc(g.rot || '0deg')};--nudge-y:${esc(g.nudgeY || '0px')};--drift-delay:${esc(g.delay || '0s')};">
-        <div class="photo-card__inner">
-          <div class="photo-card__paper">
-            <img loading="lazy" decoding="async" src="${esc(g.src)}" alt="${esc(g.alt)}">
-          </div>
-        </div>
-      </figure>
+  const albumCarousel = $('#albumCarousel');
+  const albumTrack = $('#albumTrack');
+  const albumDots = $('#albumDots');
+  const albumPrev = $('#albumPrev');
+  const albumNext = $('#albumNext');
+  const albumViewAll = $('#albumViewAll');
+  const galleryItems = C.gallery || [];
+
+  function renderEditorialAlbum() {
+    if (!albumTrack || !galleryItems.length) return;
+
+    const spreads = [];
+    for (let i = 0; i < galleryItems.length; i += 3) {
+      spreads.push(galleryItems.slice(i, i + 3).map((item, offset) => ({
+        item,
+        index: i + offset,
+        isFeatured: offset === 0,
+      })));
+    }
+
+    albumTrack.innerHTML = spreads.map((group, spreadIdx) => `
+      <div class="album-spread" data-spread="${spreadIdx}">
+        ${group.map(({ item, index, isFeatured }) => `
+          <figure class="album-photo ${isFeatured ? 'album-photo--featured' : 'album-photo--support'}" data-index="${index}">
+            <img loading="${spreadIdx === 0 ? 'eager' : 'lazy'}" decoding="async" src="${esc(item.src)}" alt="${esc(item.alt || '')}">
+          </figure>
+        `).join('')}
+      </div>
     `).join('');
+
+    if (albumDots) {
+      albumDots.innerHTML = spreads.map((_, idx) => `
+        <button type="button" class="album-dot${idx === 0 ? ' is-active' : ''}" data-spread-dot="${idx}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" aria-label="Album page ${idx + 1}"></button>
+      `).join('');
+    }
   }
-  renderPhotoWall();
+  renderEditorialAlbum();
 
-  function initGalleryWall() {
-    if (!photoWall) return;
-    const cards = photoWall.querySelectorAll('.photo-card');
-    if (!cards.length) return;
+  function initEditorialAlbum() {
+    if (!albumCarousel || !albumTrack) return;
+    const spreads = albumTrack.querySelectorAll('.album-spread');
+    const totalSpreads = spreads.length;
+    if (!totalSpreads) return;
 
-    const revealCard = (card) => {
-      if (!card.classList.contains('is-in')) card.classList.add('is-in');
-    };
+    let currentSpread = 0;
 
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-      cards.forEach(revealCard);
-    } else {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          revealCard(en.target);
-          io.unobserve(en.target);
+    function updateControls(idx) {
+      currentSpread = Math.max(0, Math.min(totalSpreads - 1, idx));
+      if (albumDots) {
+        albumDots.querySelectorAll('.album-dot').forEach((dot, i) => {
+          const active = i === currentSpread;
+          dot.classList.toggle('is-active', active);
+          dot.setAttribute('aria-selected', active ? 'true' : 'false');
         });
-      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-      cards.forEach((card) => io.observe(card));
-    }
-
-    cards.forEach((card) => {
-      card.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'mouse') return;
-        card.classList.add('is-touched');
-        setTimeout(() => card.classList.remove('is-touched'), 560);
-      }, { passive: true });
-    });
-
-    if (reduceMotion || !hasGSAP) return;
-
-    const speeds = Array.from(cards).map((card, i) => {
-      const raw = parseFloat(card.getAttribute('data-speed'));
-      return isNaN(raw) ? (i % 2 === 0 ? 0.04 : -0.03) : raw;
-    });
-
-    let tickerActive = true;
-    function updateParallax() {
-      if (!tickerActive) return;
-      const vh = window.innerHeight || 1;
-      const mid = vh * 0.5;
-      for (let i = 0; i < cards.length; i++) {
-        const card = cards[i];
-        if (!card.classList.contains('is-in')) continue;
-        const rect = card.getBoundingClientRect();
-        if (rect.bottom < -100 || rect.top > vh + 100) continue;
-        let offset = (rect.top + rect.height * 0.5 - mid) * speeds[i];
-        if (offset > 15) offset = 15;
-        if (offset < -15) offset = -15;
-        card.style.setProperty('--parallax-y', `${offset.toFixed(1)}px`);
       }
+      if (albumPrev) albumPrev.disabled = currentSpread === 0;
+      if (albumNext) albumNext.disabled = currentSpread === totalSpreads - 1;
     }
-    gsap.ticker.add(updateParallax);
 
-    const gallerySec = $('#gallery');
-    if (gallerySec) {
-      new IntersectionObserver((entries) => {
-        tickerActive = entries[0].isIntersecting;
-      }, { rootMargin: '200px' }).observe(gallerySec);
+    function goToSpread(idx) {
+      const target = Math.max(0, Math.min(totalSpreads - 1, idx));
+      const width = albumCarousel.clientWidth || 1;
+      albumCarousel.scrollTo({ left: target * width, behavior: 'smooth' });
+      updateControls(target);
     }
+
+    let scrollTimer = null;
+    albumCarousel.addEventListener('scroll', () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        const width = albumCarousel.clientWidth || 1;
+        const idx = Math.round(albumCarousel.scrollLeft / width);
+        updateControls(idx);
+      }, 60);
+    }, { passive: true });
+
+    if (albumPrev) albumPrev.addEventListener('click', () => goToSpread(currentSpread - 1));
+    if (albumNext) albumNext.addEventListener('click', () => goToSpread(currentSpread + 1));
+    if (albumDots) {
+      albumDots.addEventListener('click', (e) => {
+        const dot = e.target.closest('[data-spread-dot]');
+        if (dot) goToSpread(Number(dot.getAttribute('data-spread-dot')));
+      });
+    }
+
+    updateControls(0);
   }
-  initGalleryWall();
+  initEditorialAlbum();
 
   // Lightbox
   const lightbox = $('#lightbox');
   const lightboxImg = $('#lightbox-img');
+  const lightboxCounter = $('#lightbox-counter');
   let lightboxIndex = 0;
-  const galleryItems = C.gallery || [];
 
   function updateLightboxImage() {
     const item = galleryItems[lightboxIndex];
     if (!item || !lightboxImg) return;
     lightboxImg.src = item.large || item.src;
     lightboxImg.alt = item.alt || '';
+    if (lightboxCounter) {
+      lightboxCounter.textContent = `${lightboxIndex + 1} / ${galleryItems.length}`;
+    }
   }
 
   function openLightbox(i) {
@@ -607,17 +617,34 @@
     document.body.classList.remove('locked');
   }
 
-  if (photoWall) {
-    photoWall.addEventListener('click', (e) => {
-      const card = e.target.closest('.photo-card');
+  if (albumTrack) {
+    albumTrack.addEventListener('click', (e) => {
+      const card = e.target.closest('.album-photo');
       if (card) openLightbox(Number(card.getAttribute('data-index') || 0));
     });
+  }
+  if (albumViewAll) {
+    albumViewAll.addEventListener('click', () => openLightbox(0));
   }
   if ($('#lightbox-close')) $('#lightbox-close').addEventListener('click', closeLightbox);
   if ($('#lightbox-next')) $('#lightbox-next').addEventListener('click', () => { lightboxIndex = (lightboxIndex + 1) % galleryItems.length; updateLightboxImage(); });
   if ($('#lightbox-prev')) $('#lightbox-prev').addEventListener('click', () => { lightboxIndex = (lightboxIndex - 1 + galleryItems.length) % galleryItems.length; updateLightboxImage(); });
   if (lightbox) {
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    let lbTouchStartX = 0;
+    lightbox.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) lbTouchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - lbTouchStartX;
+      if (Math.abs(dx) > 48) {
+        lightboxIndex = dx < 0
+          ? (lightboxIndex + 1) % galleryItems.length
+          : (lightboxIndex - 1 + galleryItems.length) % galleryItems.length;
+        updateLightboxImage();
+      }
+    }, { passive: true });
   }
   document.addEventListener('keydown', (e) => {
     if (!lightbox || !lightbox.classList.contains('open')) return;
@@ -681,7 +708,7 @@
 
     venueGrid.innerHTML = C.events.map((ev) => {
       const hasVenue = Boolean(ev.venue?.name);
-      const title = hasVenue ? ev.venue.name : 'Venue To Be Announced';
+      const title = hasVenue ? ev.venue.name : (ev.venuePendingText || 'Venue To Be Announced');
       const area = ev.venue?.area ? `<div class="venue__pin">${pinSvg}<p class="venue__address">${esc(ev.venue.area)}</p></div>` : '';
       const when = ev.date?.label
         ? `<p class="venue-card__when">${esc(ev.date.label)}${ev.time?.display ? ` · ${esc(ev.time.display)}` : (ev.timePendingText ? ` · ${esc(ev.timePendingText)}` : '')}</p>`
@@ -885,6 +912,260 @@
     [nameEl, phoneEl].forEach((el) => {
       if (el) el.addEventListener('input', () => el.classList.remove('is-error'));
     });
+  })();
+
+  /* ========================================================================
+     10. WISHES & BLESSINGS GUESTBOOK
+     ======================================================================== */
+  (function initGuestbook() {
+    const gb = C.guestbook || {};
+    const endpoint = gb.endpoint || C.rsvpEndpoint || '';
+    const initialCount = Number(gb.initialCount) || 6;
+    const maxChars = Number(gb.maxChars) || 500;
+
+    const bgEl = $('#guestbookBg');
+    const eyebrowEl = $('#guestbookEyebrow');
+    const titleEl = $('#guestbookTitle');
+    const subEl = $('#guestbookSub');
+    const badgeEl = $('#guestbookCountBadge');
+    const gridEl = $('#guestbookGrid');
+    const emptyEl = $('#guestbookEmpty');
+    const noticeEl = $('#guestbookNotice');
+    const openWishBtn = $('#openWishModalBtn');
+    const openAllBtn = $('#openAllWishesBtn');
+
+    const wishModal = $('#wishFormModal');
+    const allModal = $('#allWishesModal');
+    const allListEl = $('#allWishesList');
+    const wishForm = $('#wishForm');
+    const wishNameEl = $('#wishName');
+    const wishTextEl = $('#wishText');
+    const wishCountEl = $('#wishCharCount');
+    const wishSubmitBtn = $('#wishSubmitBtn');
+    const wishSubmitLabel = $('#wishSubmitLabel');
+    const wishStatusEl = $('#wishFormStatus');
+
+    if (!gridEl || !badgeEl) return;
+
+    if (bgEl && gb.background) bgEl.style.backgroundImage = `url('${gb.background}')`;
+    if (eyebrowEl && gb.eyebrow) eyebrowEl.textContent = gb.eyebrow;
+    if (titleEl && gb.heading) titleEl.textContent = gb.heading;
+    if (subEl && gb.subtitle) subEl.textContent = gb.subtitle;
+    if (wishTextEl) wishTextEl.maxLength = maxChars;
+
+    let publishedWishes = [];
+    let isSubmitting = false;
+    let lastSubmittedKey = '';
+
+    function sanitizeInput(str, limit) {
+      return String(str || '')
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+        .replace(/[<>]/g, '')
+        .trim()
+        .slice(0, limit);
+    }
+
+    function createWishCardHTML(item) {
+      return `
+        <article class="guestbook__card">
+          <span class="guestbook__quote-mark" aria-hidden="true">“</span>
+          <p class="guestbook__text">${esc(item.wish)}</p>
+        </article>
+      `;
+    }
+
+    function renderWishes(list) {
+      publishedWishes = Array.isArray(list) ? list.filter((w) => w && w.wish) : [];
+      const count = publishedWishes.length;
+      badgeEl.textContent = `${count} ${count === 1 ? 'WISH' : 'WISHES'}`;
+
+      if (!count) {
+        gridEl.innerHTML = '';
+        gridEl.hidden = true;
+        if (emptyEl) emptyEl.hidden = false;
+        if (openAllBtn) openAllBtn.hidden = true;
+        return;
+      }
+
+      gridEl.hidden = false;
+      if (emptyEl) emptyEl.hidden = true;
+      gridEl.innerHTML = publishedWishes.slice(0, initialCount).map(createWishCardHTML).join('');
+
+      if (openAllBtn) {
+        openAllBtn.hidden = count <= initialCount;
+      }
+      if (allListEl) {
+        allListEl.innerHTML = publishedWishes.map(createWishCardHTML).join('');
+      }
+    }
+
+    async function loadWishes() {
+      if (!endpoint) {
+        renderWishes([]);
+        if (noticeEl) {
+          noticeEl.hidden = false;
+          noticeEl.textContent = 'Guestbook backend configuration is pending.';
+        }
+        return;
+      }
+
+      try {
+        const sep = endpoint.includes('?') ? '&' : '?';
+        const res = await fetch(`${endpoint}${sep}action=wishes`, { method: 'GET' });
+        const text = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          data = null;
+        }
+        if (data && data.result === 'success' && Array.isArray(data.wishes)) {
+          renderWishes(data.wishes);
+          if (noticeEl) noticeEl.hidden = true;
+        } else {
+          renderWishes([]);
+          if (noticeEl) {
+            noticeEl.hidden = false;
+            noticeEl.textContent = 'Live wishes will appear here once the updated guestbook backend is deployed.';
+          }
+        }
+      } catch (_) {
+        renderWishes([]);
+        if (noticeEl) {
+          noticeEl.hidden = false;
+          noticeEl.textContent = 'Unable to load wishes right now. Please check back shortly.';
+        }
+      }
+    }
+
+    function openModal(modal) {
+      if (!modal) return;
+      modal.hidden = false;
+      document.body.classList.add('locked');
+    }
+
+    function closeModal(modal) {
+      if (!modal) return;
+      modal.hidden = true;
+      const anyOpen = [wishModal, allModal].some((m) => m && !m.hidden);
+      if (!anyOpen && !(lightbox && lightbox.classList.contains('open'))) {
+        document.body.classList.remove('locked');
+      }
+    }
+
+    if (openWishBtn) {
+      openWishBtn.addEventListener('click', () => {
+        if (wishStatusEl) wishStatusEl.hidden = true;
+        openModal(wishModal);
+        if (wishTextEl) setTimeout(() => wishTextEl.focus(), 40);
+      });
+    }
+
+    if (openAllBtn) {
+      openAllBtn.addEventListener('click', () => openModal(allModal));
+    }
+
+    document.querySelectorAll('[data-close-gb-modal]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = el.getAttribute('data-close-gb-modal');
+        closeModal(document.getElementById(id));
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (wishModal && !wishModal.hidden) closeModal(wishModal);
+      if (allModal && !allModal.hidden) closeModal(allModal);
+    });
+
+    if (wishTextEl && wishCountEl) {
+      wishTextEl.addEventListener('input', () => {
+        const len = wishTextEl.value.length;
+        wishCountEl.textContent = `${len} / ${maxChars}`;
+      });
+    }
+
+    if (wishForm) {
+      wishForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+
+        if (!endpoint) {
+          if (wishStatusEl) {
+            wishStatusEl.hidden = false;
+            wishStatusEl.className = 'gb-form__status bad';
+            wishStatusEl.textContent = 'Guestbook submissions are pending backend configuration.';
+          }
+          return;
+        }
+
+        const cleanWish = sanitizeInput(wishTextEl ? wishTextEl.value : '', maxChars);
+        const cleanName = sanitizeInput(wishNameEl ? wishNameEl.value : '', 60);
+
+        if (!cleanWish) {
+          if (wishStatusEl) {
+            wishStatusEl.hidden = false;
+            wishStatusEl.className = 'gb-form__status bad';
+            wishStatusEl.textContent = 'Please write your wishes before submitting.';
+          }
+          if (wishTextEl) wishTextEl.focus();
+          return;
+        }
+
+        const dedupKey = `${cleanName}::${cleanWish}`;
+        if (dedupKey === lastSubmittedKey) {
+          if (wishStatusEl) {
+            wishStatusEl.hidden = false;
+            wishStatusEl.className = 'gb-form__status ok';
+            wishStatusEl.textContent = 'Thank you for your beautiful wishes and blessings.';
+          }
+          return;
+        }
+
+        isSubmitting = true;
+        if (wishSubmitBtn) wishSubmitBtn.disabled = true;
+        if (wishSubmitLabel) wishSubmitLabel.textContent = 'Submitting…';
+        if (wishStatusEl) wishStatusEl.hidden = true;
+
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'guestbook',
+              name: cleanName || 'Anonymous',
+              wish: cleanWish,
+              submittedAt: new Date().toISOString(),
+            }),
+          });
+          const data = await res.json();
+          if (data && data.result === 'success') {
+            lastSubmittedKey = dedupKey;
+            wishForm.reset();
+            if (wishCountEl) wishCountEl.textContent = `0 / ${maxChars}`;
+            if (wishStatusEl) {
+              wishStatusEl.hidden = false;
+              wishStatusEl.className = 'gb-form__status ok';
+              wishStatusEl.textContent = 'Thank you for your beautiful wishes and blessings.';
+            }
+          } else {
+            throw new Error((data && data.error) || 'Submission failed');
+          }
+        } catch (_) {
+          if (wishStatusEl) {
+            wishStatusEl.hidden = false;
+            wishStatusEl.className = 'gb-form__status bad';
+            wishStatusEl.textContent = 'Unable to send your wishes right now. Please try again shortly.';
+          }
+        } finally {
+          isSubmitting = false;
+          if (wishSubmitBtn) wishSubmitBtn.disabled = false;
+          if (wishSubmitLabel) wishSubmitLabel.textContent = 'Submit Wishes';
+        }
+      });
+    }
+
+    loadWishes();
   })();
 
   /* ========================================================================

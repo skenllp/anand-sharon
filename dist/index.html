@@ -158,9 +158,15 @@
 
       <div class="couple__grid reveal">
         <!-- Groom First -->
-        <article class="couple-card couple-card--groom">
-          <div class="couple-card__badge">
-            <img id="groomImg" src="images/couple/anand-700.webp" alt="Portrait of Anand smiling in golden-hour sunlight" loading="lazy" decoding="async">
+        <article class="couple-card couple-card--groom couple-card--designed">
+          <div class="couple-card__inner-frame" aria-hidden="true"></div>
+          <div class="couple-card__badge couple-card__badge--crest" aria-hidden="true">
+            <svg class="couple-card__crest-svg" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="54" fill="none" stroke="var(--gold)" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+              <circle cx="60" cy="60" r="47" fill="none" stroke="var(--gold-dark)" stroke-width="0.75" opacity="0.45"/>
+              <path d="M60 8 L62 14 L60 18 L58 14 Z M60 102 L62 106 L60 112 L58 106 Z M8 60 L14 58 L18 60 L14 62 Z M102 60 L106 58 L112 60 L106 62 Z" fill="var(--gold)"/>
+            </svg>
+            <span class="couple-card__monogram">A</span>
           </div>
           <p class="couple-card__role" id="groomRole">The Groom</p>
           <h3 class="couple-card__name" id="groomName">Anand</h3>
@@ -179,9 +185,15 @@
         </div>
 
         <!-- Bride Second -->
-        <article class="couple-card couple-card--bride">
-          <div class="couple-card__badge">
-            <img id="brideImg" src="images/couple/sharon-portrait-700.webp" alt="Portrait of Sharon in a yellow dress by the ocean" loading="lazy" decoding="async">
+        <article class="couple-card couple-card--bride couple-card--designed">
+          <div class="couple-card__inner-frame" aria-hidden="true"></div>
+          <div class="couple-card__badge couple-card__badge--crest" aria-hidden="true">
+            <svg class="couple-card__crest-svg" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="54" fill="none" stroke="var(--gold)" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+              <circle cx="60" cy="60" r="47" fill="none" stroke="var(--gold-dark)" stroke-width="0.75" opacity="0.45"/>
+              <path d="M60 8 L62 14 L60 18 L58 14 Z M60 102 L62 106 L60 112 L58 106 Z M8 60 L14 58 L18 60 L14 62 Z M102 60 L106 58 L112 60 L106 62 Z" fill="var(--gold)"/>
+            </svg>
+            <span class="couple-card__monogram">S</span>
           </div>
           <p class="couple-card__role" id="brideRole">The Bride</p>
           <h3 class="couple-card__name" id="brideName">Sharon</h3>
@@ -192,40 +204,42 @@
       </div>
     </section>
 
-    <!-- 5. WEDDING CELEBRATION CHAPTERS (Jishnu & Vibha) -->
+    <!-- 5. WEDDING CELEBRATION CHAPTERS -->
     <section id="events" class="section">
       <div class="eyebrow">The Celebrations</div>
-      <h2 style="font-size:clamp(28px,4.2vw,46px);color:var(--choc);letter-spacing:0.04em;">TWO CHAPTERS, ONE FOREVER</h2>
+      <h2 style="font-size:clamp(28px,4.2vw,46px);color:var(--choc);letter-spacing:0.04em;">TWO TRADITIONS, ONE FOREVER</h2>
       <div class="event-grid" id="event-grid"></div>
     </section>
 
-    <!-- 6. ANIMATED PHOTO WALL (Jishnu & Vibha) -->
+    <!-- 6. COMPACT EDITORIAL PHOTO ALBUM -->
     <section id="gallery" class="section">
-      <div class="gallery-rays" aria-hidden="true"></div>
-      <div class="bg-content" style="position:relative;z-index:2;width:100%;">
-        <div class="eyebrow">Moments</div>
-        <h2 style="font-size:clamp(30px,4.5vw,48px);color:var(--choc);">Photo Gallery</h2>
-        <div class="divider"></div>
-        <p style="max-width:480px;margin-inline:auto;color:var(--ink-soft);font-size:14px;margin-top:-10px;">
-          Golden-hour frames from our journey together.
-        </p>
+      <div class="album-shell">
+        <div class="album-head reveal">
+          <div class="eyebrow">Our Album</div>
+          <h2 class="section-title album-title">Moments of Us</h2>
+          <p class="album-sub">A little glimpse into our forever.</p>
+        </div>
 
-        <div class="photo-wall-stage">
-          <div class="photo-wall__fx" aria-hidden="true">
-            <span class="photo-decor photo-decor--spark a"></span>
-            <span class="photo-decor photo-decor--spark b"></span>
-            <span class="photo-decor photo-decor--petal d"></span>
-            <span class="photo-decor photo-decor--dot f"></span>
-            <span class="photo-decor photo-decor--ray h"></span>
-          </div>
-          <div class="photo-wall" id="photoWall" aria-label="Anand and Sharon wedding photographs"></div>
+        <div class="album-carousel" id="albumCarousel" aria-label="Anand and Sharon editorial photo album">
+          <div class="album-track" id="albumTrack"></div>
+        </div>
+
+        <div class="album-controls">
+          <button type="button" class="album-nav album-nav--prev" id="albumPrev" aria-label="Previous spread">‹</button>
+          <div class="album-dots" id="albumDots" role="tablist" aria-label="Album pages"></div>
+          <button type="button" class="album-nav album-nav--next" id="albumNext" aria-label="Next spread">›</button>
+        </div>
+
+        <div class="album-actions">
+          <button type="button" class="btn album-view-all" id="albumViewAll">View All Photos</button>
         </div>
       </div>
     </section>
 
-    <!-- Lightbox Modal (Jishnu & Vibha) -->
+    <!-- Lightbox Modal -->
     <div id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph viewer">
       <button id="lightbox-close" type="button" aria-label="Close">✕</button>
+      <div id="lightbox-counter" class="lightbox-counter" aria-live="polite"></div>
       <button id="lightbox-prev" type="button" aria-label="Previous">‹</button>
       <img id="lightbox-img" src="" alt="">
       <button id="lightbox-next" type="button" aria-label="Next">›</button>
@@ -324,7 +338,74 @@
       </form>
     </section>
 
-    <!-- 10. CLOSING FOOTER (Jishnu & Vibha) -->
+    <!-- 10. WISHES & BLESSINGS GUESTBOOK -->
+    <section class="section guestbook bg-section" id="guestbook">
+      <div class="bg-layer guestbook__bg" id="guestbookBg" style="background-image:url('images/couple/portrait-1400.webp');"></div>
+      <div class="guestbook__overlay" aria-hidden="true"></div>
+
+      <div class="guestbook__glass reveal">
+        <header class="guestbook__head">
+          <p class="guestbook__eyebrow" id="guestbookEyebrow">GUEST BOOK</p>
+          <h2 class="guestbook__title" id="guestbookTitle">Wishes &amp; blessings</h2>
+          <p class="guestbook__sub" id="guestbookSub">Anonymous notes from the people who love us, gathered with gratitude.</p>
+          <div class="guestbook__badge" id="guestbookCountBadge" aria-live="polite">0 WISHES</div>
+        </header>
+
+        <div class="guestbook__grid" id="guestbookGrid" aria-live="polite"></div>
+
+        <p class="guestbook__empty" id="guestbookEmpty" hidden>
+          No published wishes yet. Be the first to leave a blessing for Anand &amp; Sharon.
+        </p>
+
+        <p class="guestbook__notice" id="guestbookNotice" hidden></p>
+
+        <div class="guestbook__actions">
+          <button type="button" class="guestbook__btn guestbook__btn--primary" id="openWishModalBtn">Leave Your Wishes</button>
+          <button type="button" class="guestbook__btn guestbook__btn--secondary" id="openAllWishesBtn" hidden>View All Wishes</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guestbook: Leave Your Wishes Modal -->
+    <div class="gb-modal" id="wishFormModal" role="dialog" aria-modal="true" aria-labelledby="wishModalTitle" hidden>
+      <div class="gb-modal__backdrop" data-close-gb-modal="wishFormModal"></div>
+      <div class="gb-modal__panel">
+        <button type="button" class="gb-modal__close" data-close-gb-modal="wishFormModal" aria-label="Close">✕</button>
+        <p class="gb-modal__eyebrow">GUEST BOOK</p>
+        <h3 class="gb-modal__title" id="wishModalTitle">Leave Your Wishes</h3>
+        <form id="wishForm" class="gb-form" novalidate>
+          <div class="gb-form__field">
+            <label class="gb-form__label" for="wishName">Your name <span class="gb-form__opt">(optional)</span></label>
+            <input class="gb-form__input" type="text" id="wishName" name="name" maxlength="60" placeholder="Optional — wishes appear anonymously">
+          </div>
+          <div class="gb-form__field">
+            <label class="gb-form__label" for="wishText">Your wishes <span class="gb-form__req">*</span></label>
+            <textarea class="gb-form__input gb-form__textarea" id="wishText" name="wish" rows="4" maxlength="500" required placeholder="Leave a little love for Anand &amp; Sharon..."></textarea>
+            <div class="gb-form__meta">
+              <span class="gb-form__hint">English, മലയാളം &amp; emojis welcome</span>
+              <span class="gb-form__count" id="wishCharCount">0 / 500</span>
+            </div>
+          </div>
+          <button type="submit" class="guestbook__btn guestbook__btn--primary gb-form__submit" id="wishSubmitBtn">
+            <span id="wishSubmitLabel">Submit Wishes</span>
+          </button>
+          <p class="gb-form__status" id="wishFormStatus" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Guestbook: View All Wishes Modal -->
+    <div class="gb-modal" id="allWishesModal" role="dialog" aria-modal="true" aria-labelledby="allWishesTitle" hidden>
+      <div class="gb-modal__backdrop" data-close-gb-modal="allWishesModal"></div>
+      <div class="gb-modal__panel gb-modal__panel--wide">
+        <button type="button" class="gb-modal__close" data-close-gb-modal="allWishesModal" aria-label="Close">✕</button>
+        <p class="gb-modal__eyebrow">GUEST BOOK</p>
+        <h3 class="gb-modal__title" id="allWishesTitle">All Wishes &amp; Blessings</h3>
+        <div class="gb-modal__scroll" id="allWishesList"></div>
+      </div>
+    </div>
+
+    <!-- 11. CLOSING FOOTER (Jishnu & Vibha) -->
     <footer id="footer-section" class="section bg-section">
       <div class="bg-layer" id="footer-bg" style="background-image:url('images/couple/ocean-1400.webp');animation-duration:34s;"></div>
       <div class="veil" style="background:linear-gradient(180deg, rgba(48,43,37,0.38), rgba(48,43,37,0.58) 42%, rgba(28,24,20,0.84));"></div>

@@ -129,9 +129,37 @@ const SITE_CONFIG = {
       futureVideoPath: 'videos/hindu-wedding.mp4',
     },
     {
+      id: 'christian',
+      theme: 'christian',
+      chapterLabel: 'Chapter 02',
+      title: 'Sacred Vows',
+      ceremonyName: 'Christian Wedding Ceremony',
+      date: {
+        iso: '2027-01-10',
+        label: 'Sunday, 10 January 2027',
+      },
+      time: {
+        label: 'Ceremony',
+        range: '3:30 PM',
+        display: '3:30 PM',
+        start: '15:30',
+        end: '17:00',
+      },
+      venue: null, // Set { name, area, full } once church name is confirmed
+      venuePendingText: 'Church venue awaiting confirmation.',
+      mapUrl: 'https://share.google/PBHYbjsV910EuMS0o',
+      directionsUrl: 'https://share.google/PBHYbjsV910EuMS0o',
+      embedMapUrl: null,
+      image: 'images/events/christian-poster.webp',
+      imageAlt: 'Christian Wedding Ceremony invitation video preview',
+      poster: 'images/events/christian-poster.webp',
+      video: 'videos/christian-wedding.mp4',
+      futureVideoPath: 'videos/christian-wedding.mp4',
+    },
+    {
       id: 'reception',
       theme: 'reception',
-      chapterLabel: 'Chapter 02',
+      chapterLabel: 'Chapter 03',
       title: 'A Celebration of Love',
       ceremonyName: 'Wedding Reception',
       date: {
@@ -280,6 +308,20 @@ const SITE_CONFIG = {
      Deployed Google Apps Script Web App URL (see google-apps-script/Code.gs).
      ---------------------------------------------------------------------- */
   rsvpEndpoint: 'https://script.google.com/macros/s/AKfycbyBrXaJvEAiZLkzAiAetLReZlvBlmWRSotwpuK9vhsMeIC7tDW-VdkaUtBEBaAJQBfdJg/exec',
+
+  /* ---- Wishes & Blessings Guestbook -------------------------------------
+     Uses the same Google Apps Script endpoint when updated with Code.gs,
+     or set a dedicated guestbookEndpoint URL.
+     ---------------------------------------------------------------------- */
+  guestbook: {
+    endpoint: 'https://script.google.com/macros/s/AKfycbyBrXaJvEAiZLkzAiAetLReZlvBlmWRSotwpuK9vhsMeIC7tDW-VdkaUtBEBaAJQBfdJg/exec',
+    background: 'images/couple/portrait-1400.webp',
+    eyebrow: 'GUEST BOOK',
+    heading: 'Wishes & blessings',
+    subtitle: 'Anonymous notes from the people who love us, gathered with gratitude.',
+    initialCount: 6,
+    maxChars: 500,
+  },
 };
 
 if (typeof module !== 'undefined' && module.exports) {

@@ -31,6 +31,7 @@ need(C.couple?.groom?.photo, 'groom portrait');
 need(C.couple?.bride?.photo, 'bride portrait');
 need(C.invitation?.photo, 'invitation photo');
 need(C.footer?.background, 'footer background');
+need(C.guestbook?.background, 'guestbook background');
 need('images/decorations/gate-bg.webp', 'gate desktop background');
 need('images/decorations/gate-portrait.webp', 'gate mobile background');
 need('fonts/EdwardianScriptITC.woff2', 'Edwardian Script woff2');
