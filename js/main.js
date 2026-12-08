@@ -1356,7 +1356,7 @@
     bgMusic.setAttribute('playsinline', '');
     bgMusic.setAttribute('webkit-playsinline', '');
     
-    // Set the audio source directly (MP3 works on all devices)
+    // Set the configured audio/video-container source directly
     bgMusic.src = C.music.src;
     bgMusic.volume = C.music.volume != null ? C.music.volume : 0.45;
     bgMusic.preload = 'auto'; // Load full audio for immediate playback

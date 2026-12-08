@@ -304,7 +304,7 @@ const SITE_CONFIG = {
 
   /* ---- Background Music ------------------------------------------------- */
   music: {
-    src: 'audio/music.mp3',
+    src: 'audio/dandelions.mp4',
     volume: 0.45,
   },
 
