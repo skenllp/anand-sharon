@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio Test - Anand & Sharon</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #faf7ef;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 18px;
+      margin: 10px;
+      cursor: pointer;
+      background: #c8a44d;
+      color: white;
+      border: none;
+      border-radius: 8px;
+    }
+    button:active {
+      background: #a0822f;
+    }
+    .info {
+      margin: 20px 0;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      border-left: 4px solid #c8a44d;
+    }
+    .error {
+      color: red;
+      border-left-color: red;
+    }
+    .success {
+      color: green;
+      border-left-color: green;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎵 Audio Test Page</h1>
+  <p>This page tests if the music files work on your mobile device.</p>
+  
+  <div class="info" id="status">
+    Click the buttons below to test the audio files.
+  </div>
+  
+  <h2>Test WebM (Original)</h2>
+  <button onclick="testWebM()">▶ Play WebM</button>
+  <button onclick="stopWebM()">⏹ Stop WebM</button>
+  
+  <h2>Test MP3 (iOS Compatible)</h2>
+  <button onclick="testMP3()">▶ Play MP3</button>
+  <button onclick="stopMP3()">⏹ Stop MP3</button>
+  
+  <h2>Test Auto-Fallback</h2>
+  <button onclick="testAuto()">▶ Play Auto (Browser Chooses)</button>
+  <button onclick="stopAuto()">⏹ Stop Auto</button>
+  
+  <audio id="webm-audio" loop playsinline webkit-playsinline>
+    <source src="audio/music.webm" type="audio/webm">
+  </audio>
+  
+  <audio id="mp3-audio" loop playsinline webkit-playsinline>
+    <source src="audio/music.mp3" type="audio/mpeg">
+  </audio>
+  
+  <audio id="auto-audio" loop playsinline webkit-playsinline>
+    <source src="audio/music.mp3" type="audio/mpeg">
+    <source src="audio/music.webm" type="audio/webm">
+  </audio>
+  
+  <script>
+    const statusDiv = document.getElementById('status');
+    const webmAudio = document.getElementById('webm-audio');
+    const mp3Audio = document.getElementById('mp3-audio');
+    const autoAudio = document.getElementById('auto-audio');
+    
+    function updateStatus(message, type = 'info') {
+      statusDiv.textContent = message;
+      statusDiv.className = type;
+    }
+    
+    function testWebM() {
+      webmAudio.volume = 0.5;
+      webmAudio.play()
+        .then(() => updateStatus('✅ WebM playing successfully!', 'success'))
+        .catch(err => updateStatus('❌ WebM failed: ' + err.message, 'error'));
+    }
+    
+    function stopWebM() {
+      webmAudio.pause();
+      webmAudio.currentTime = 0;
+      updateStatus('WebM stopped', 'info');
+    }
+    
+    function testMP3() {
+      mp3Audio.volume = 0.5;
+      mp3Audio.play()
+        .then(() => updateStatus('✅ MP3 playing successfully!', 'success'))
+        .catch(err => updateStatus('❌ MP3 failed: ' + err.message, 'error'));
+    }
+    
+    function stopMP3() {
+      mp3Audio.pause();
+      mp3Audio.currentTime = 0;
+      updateStatus('MP3 stopped', 'info');
+    }
+    
+    function testAuto() {
+      autoAudio.volume = 0.5;
+      const startTime = Date.now();
+      autoAudio.play()
+        .then(() => {
+          const format = autoAudio.currentSrc.includes('mp3') ? 'MP3' : 'WebM';
+          updateStatus(`✅ Auto-fallback playing successfully using ${format}!`, 'success');
+        })
+        .catch(err => updateStatus('❌ Auto-fallback failed: ' + err.message, 'error'));
+    }
+    
+    function stopAuto() {
+      autoAudio.pause();
+      autoAudio.currentTime = 0;
+      updateStatus('Auto-fallback stopped', 'info');
+    }
+    
+    // Device info
+    const deviceInfo = `
+      <strong>Device Info:</strong><br>
+      User Agent: ${navigator.userAgent.substring(0, 100)}...<br>
+      Screen: ${window.innerWidth}x${window.innerHeight}<br>
+      iOS: ${/iPad|iPhone|iPod/.test(navigator.userAgent) ? 'Yes' : 'No'}<br>
+      Safari: ${/Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent) ? 'Yes' : 'No'}
+    `;
+    
+    setTimeout(() => {
+      updateStatus(deviceInfo, 'info');
+    }, 1000);
+  </script>
+</body>
+</html>

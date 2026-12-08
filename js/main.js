@@ -1067,6 +1067,8 @@
   let userInteracted = false;
 
   if (C.music?.src && playerBtn && bgMusic) {
+    console.log('Initializing music player with:', C.music.src);
+    
     // Set iOS-specific attributes for better mobile compatibility
     bgMusic.setAttribute('playsinline', '');
     bgMusic.setAttribute('webkit-playsinline', '');
@@ -1113,6 +1115,11 @@
       e.stopPropagation();
       
       if (!playing) {
+        // Ensure audio is loaded
+        if (bgMusic.readyState === 0) {
+          bgMusic.load();
+        }
+        
         // Reset and try to play
         const playPromise = bgMusic.play();
         if (playPromise !== undefined) {
@@ -1121,13 +1128,11 @@
             playerBtn.classList.add('playing');
             if (iconPlay) iconPlay.style.display = 'none';
             if (iconPause) iconPause.style.display = 'block';
+            console.log('Music playing successfully');
           }).catch((error) => {
-            console.warn('Unable to play background music:', error);
-            // Try loading again on mobile
-            bgMusic.load();
-            setTimeout(() => {
-              bgMusic.play().catch(e => console.warn('Retry failed:', e));
-            }, 100);
+            console.error('Failed to play music:', error);
+            // Show user-friendly error
+            alert('Unable to play music. Please check your connection and try again.');
           });
         }
       } else {
@@ -1162,7 +1167,15 @@
     
     bgMusic.addEventListener('error', (e) => {
       const source = bgMusic.currentSrc || bgMusic.src;
-      console.warn('Background music could not be loaded:', source, e);
+      const errorCode = bgMusic.error ? bgMusic.error.code : 'unknown';
+      const errorMsg = bgMusic.error ? bgMusic.error.message : 'unknown error';
+      console.error('Background music error:', {
+        source,
+        errorCode,
+        errorMsg,
+        readyState: bgMusic.readyState,
+        networkState: bgMusic.networkState
+      });
       // Try loading on next interaction
       userInteracted = false;
     });
@@ -1173,9 +1186,9 @@
 
   function tryStartMusicOnOpen() {
     if (!C.music?.src || !bgMusic || playing) return;
-    // Don't auto-start on mobile to respect user data and browser policies
-    if (isMobile) return;
     
+    // Try to play on all devices - browser will block if needed
+    // User just opened the gate which counts as an interaction
     const playPromise = bgMusic.play();
     if (playPromise !== undefined) {
       playPromise.then(() => {
@@ -1184,7 +1197,8 @@
         if (iconPlay) iconPlay.style.display = 'none';
         if (iconPause) iconPause.style.display = 'block';
       }).catch((error) => {
-        console.warn('Background music was blocked until the next interaction:', error);
+        // Silent fail - user can still click the button to play
+        console.log('Music autoplay blocked (expected on mobile). Click the play button to start.');
       });
     }
   }
