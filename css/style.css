@@ -1106,31 +1106,6 @@ img, svg {
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 
-.couple-card__badge {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  border: 2px solid var(--gold);
-  margin: 0 auto 1.15rem;
-  overflow: hidden;
-  box-shadow: 0 8px 22px rgba(112, 70, 47, 0.18);
-  background: var(--ivory);
-}
-
-.couple-card__badge img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.couple-card--groom .couple-card__badge img {
-  object-position: center 22%;
-}
-
-.couple-card--bride .couple-card__badge img {
-  object-position: center 20%;
-}
-
 .couple-card__role {
   font-family: var(--font-serif);
   letter-spacing: .3em;
