@@ -1096,15 +1096,47 @@
     }
     
     bgMusic.volume = C.music.volume != null ? C.music.volume : 0.45;
-    bgMusic.preload = 'metadata'; // Changed from 'auto' to 'metadata' for mobile data savings
+    bgMusic.preload = 'auto'; // Load full audio for immediate playback
     playerBtn.hidden = false;
+
+    // Start loading audio immediately
+    bgMusic.load();
+    
+    // Try to auto-play as soon as possible (will be blocked on mobile until interaction)
+    setTimeout(() => {
+      if (!playing) {
+        const playPromise = bgMusic.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            playing = true;
+            playerBtn.classList.add('playing');
+            if (iconPlay) iconPlay.style.display = 'none';
+            if (iconPause) iconPause.style.display = 'block';
+            console.log('Music auto-started on page load');
+          }).catch(() => {
+            // Expected to fail on mobile - will try again when gate opens
+            console.log('Auto-play blocked, will retry when gate opens');
+          });
+        }
+      }
+    }, 500);
 
     // Detect user interaction to unlock audio on mobile
     const unlockAudio = () => {
       if (userInteracted) return;
       userInteracted = true;
-      // Try to load audio after first user interaction
-      bgMusic.load();
+      // Try to play music on first interaction if not already playing
+      if (!playing) {
+        const playPromise = bgMusic.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            playing = true;
+            playerBtn.classList.add('playing');
+            if (iconPlay) iconPlay.style.display = 'none';
+            if (iconPause) iconPause.style.display = 'block';
+          }).catch(() => {});
+        }
+      }
     };
     
     document.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
@@ -1116,7 +1148,8 @@
       
       if (!playing) {
         // Ensure audio is loaded
-        if (bgMusic.readyState === 0) {
+        if (bgMusic.readyState < 2) {
+          console.log('Audio not ready, loading...');
           bgMusic.load();
         }
         
@@ -1126,19 +1159,31 @@
           playPromise.then(() => {
             playing = true;
             playerBtn.classList.add('playing');
+            playerBtn.style.animation = 'pulseplayer 2.4s ease-in-out infinite';
             if (iconPlay) iconPlay.style.display = 'none';
             if (iconPause) iconPause.style.display = 'block';
             console.log('Music playing successfully');
           }).catch((error) => {
             console.error('Failed to play music:', error);
-            // Show user-friendly error
-            alert('Unable to play music. Please check your connection and try again.');
+            // Try reloading and playing again
+            bgMusic.load();
+            setTimeout(() => {
+              bgMusic.play().then(() => {
+                playing = true;
+                playerBtn.classList.add('playing');
+                if (iconPlay) iconPlay.style.display = 'none';
+                if (iconPause) iconPause.style.display = 'block';
+              }).catch(err => {
+                alert('Unable to play music: ' + err.message);
+              });
+            }, 500);
           });
         }
       } else {
         bgMusic.pause();
         playing = false;
         playerBtn.classList.remove('playing');
+        playerBtn.style.animation = '';
         if (iconPlay) iconPlay.style.display = 'block';
         if (iconPause) iconPause.style.display = 'none';
       }
@@ -1185,10 +1230,14 @@
   }
 
   function tryStartMusicOnOpen() {
-    if (!C.music?.src || !bgMusic || playing) return;
+    if (!C.music?.src || !bgMusic) return;
     
-    // Try to play on all devices - browser will block if needed
-    // User just opened the gate which counts as an interaction
+    // Force play attempt when gate opens (user interaction)
+    // Reset if it was playing before
+    if (playing) return;
+    
+    console.log('Attempting to start music from gate opening...');
+    
     const playPromise = bgMusic.play();
     if (playPromise !== undefined) {
       playPromise.then(() => {
@@ -1196,9 +1245,14 @@
         if (playerBtn) playerBtn.classList.add('playing');
         if (iconPlay) iconPlay.style.display = 'none';
         if (iconPause) iconPause.style.display = 'block';
+        console.log('Music started successfully!');
       }).catch((error) => {
         // Silent fail - user can still click the button to play
-        console.log('Music autoplay blocked (expected on mobile). Click the play button to start.');
+        console.log('Music autoplay blocked:', error.message);
+        // Show the player button more prominently if autoplay failed
+        if (playerBtn) {
+          playerBtn.style.animation = 'pulseplayer 2s ease-in-out infinite';
+        }
       });
     }
   }
