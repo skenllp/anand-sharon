@@ -1148,6 +1148,7 @@
               wishStatusEl.className = 'gb-form__status ok';
               wishStatusEl.textContent = 'Thank you for your beautiful wishes and blessings.';
             }
+            loadWishes();
           } else {
             throw new Error((data && data.error) || 'Submission failed');
           }

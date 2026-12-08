@@ -1,8 +1,8 @@
 /**
  * RSVP & Guestbook backend for the Anand & Sharon wedding invitation (Google Apps Script).
  * - RSVP submissions append to "RSVP Responses".
- * - Guestbook wishes append to "Guestbook Wishes" with Status = "Pending" for moderation.
- * - GET ?action=wishes returns only rows where Status is "Approved" (anonymously by default).
+ * - Guestbook wishes append to "Guestbook Wishes" with Status = "Approved" for instant display.
+ * - GET ?action=wishes returns rows where Status is "Approved" (anonymously by default).
  */
 const RSVP_SHEET_NAME = 'RSVP Responses';
 const GUESTBOOK_SHEET_NAME = 'Guestbook Wishes';
@@ -19,16 +19,16 @@ function doPost(e) {
       }
       const name = sanitizeText_(d.name, 60) || 'Anonymous';
       const gbSheet = getGuestbookSheet_();
-      gbSheet.appendRow([new Date(), name, wish, 'Pending']);
+      gbSheet.appendRow([new Date(), name, wish, 'Approved']);
 
       if (NOTIFY_EMAIL) {
         MailApp.sendEmail(
           NOTIFY_EMAIL,
-          'New Guestbook Wish (Pending Approval)',
-          'From: ' + name + '\nWish: ' + wish + '\n\nApprove in the "Guestbook Wishes" sheet by changing Status to Approved.'
+          'New Guestbook Wish',
+          'From: ' + name + '\nWish: ' + wish
         );
       }
-      return json_({ result: 'success', moderated: true });
+      return json_({ result: 'success', approved: true });
     }
 
     const sheet = getRsvpSheet_();
