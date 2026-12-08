@@ -221,6 +221,7 @@
   function openGate(e) {
     if (gateOpened) return;
     gateOpened = true;
+    tryStartMusicOnOpen();
 
     if (e && gateButton && !reduceMotion) {
       const rect = gateButton.getBoundingClientRect();
@@ -245,7 +246,6 @@
       document.body.classList.remove('locked');
       startHeroVideo();
       initScrollAnimations();
-      tryStartMusicOnOpen();
 
       if (parallaxRafId) cancelAnimationFrame(parallaxRafId);
       window.setTimeout(() => {
@@ -1068,6 +1068,7 @@
   if (C.music?.src && playerBtn && bgMusic) {
     bgMusic.src = C.music.src;
     bgMusic.volume = C.music.volume != null ? C.music.volume : 0.45;
+    bgMusic.preload = 'auto';
     playerBtn.hidden = false;
 
     playerBtn.addEventListener('click', () => {
@@ -1077,7 +1078,9 @@
           playerBtn.classList.add('playing');
           if (iconPlay) iconPlay.style.display = 'none';
           if (iconPause) iconPause.style.display = 'block';
-        }).catch(() => {});
+        }).catch((error) => {
+          console.warn('Unable to play background music:', error);
+        });
       } else {
         bgMusic.pause();
         playing = false;
@@ -1086,6 +1089,24 @@
         if (iconPause) iconPause.style.display = 'none';
       }
     });
+
+    bgMusic.addEventListener('play', () => {
+      playing = true;
+      playerBtn.classList.add('playing');
+      if (iconPlay) iconPlay.style.display = 'none';
+      if (iconPause) iconPause.style.display = 'block';
+    });
+    bgMusic.addEventListener('pause', () => {
+      playing = false;
+      playerBtn.classList.remove('playing');
+      if (iconPlay) iconPlay.style.display = 'block';
+      if (iconPause) iconPause.style.display = 'none';
+    });
+    bgMusic.addEventListener('error', () => {
+      const source = bgMusic.currentSrc || bgMusic.src;
+      console.warn('Background music could not be loaded:', source);
+    });
+    bgMusic.load();
   }
 
   function tryStartMusicOnOpen() {
@@ -1095,7 +1116,9 @@
       if (playerBtn) playerBtn.classList.add('playing');
       if (iconPlay) iconPlay.style.display = 'none';
       if (iconPause) iconPause.style.display = 'block';
-    }).catch(() => {});
+    }).catch((error) => {
+      console.warn('Background music was blocked until the next interaction:', error);
+    });
   }
 
   /* ========================================================================
