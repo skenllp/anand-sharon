@@ -2492,6 +2492,15 @@ img, svg {
   word-break: break-word;
 }
 
+.guestbook__author {
+  margin-top: auto;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  word-break: break-word;
+}
+
 .guestbook__empty {
   padding: 24px 18px;
   border-radius: 16px;

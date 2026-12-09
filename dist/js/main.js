@@ -971,6 +971,7 @@
         <article class="guestbook__card">
           <span class="guestbook__quote-mark" aria-hidden="true">“</span>
           <p class="guestbook__text">${esc(item.wish)}</p>
+          <p class="guestbook__author">— ${esc(item.name || 'Anonymous')}</p>
         </article>
       `;
     }
@@ -1018,10 +1019,11 @@
         const items = docs
           .map((doc) => {
             const f = doc.fields || {};
+            const name = f.name && typeof f.name.stringValue === 'string' ? f.name.stringValue.trim() : '';
             const wish = f.wish && typeof f.wish.stringValue === 'string' ? f.wish.stringValue.trim() : '';
             const approved = f.approved && typeof f.approved.booleanValue === 'boolean' ? f.approved.booleanValue : true;
             const createdAt = f.createdAt ? Number(f.createdAt.integerValue || f.createdAt.doubleValue || 0) : 0;
-            return { wish, approved, createdAt };
+            return { name, wish, approved, createdAt };
           })
           .filter((item) => item.wish && item.approved !== false)
           .sort((a, b) => b.createdAt - a.createdAt);
@@ -1100,6 +1102,16 @@
         const cleanWish = sanitizeInput(wishTextEl ? wishTextEl.value : '', maxChars);
         const cleanName = sanitizeInput(wishNameEl ? wishNameEl.value : '', 60);
 
+        if (!cleanName) {
+          if (wishStatusEl) {
+            wishStatusEl.hidden = false;
+            wishStatusEl.className = 'gb-form__status bad';
+            wishStatusEl.textContent = 'Please enter your name before submitting.';
+          }
+          if (wishNameEl) wishNameEl.focus();
+          return;
+        }
+
         if (!cleanWish) {
           if (wishStatusEl) {
             wishStatusEl.hidden = false;
@@ -1131,7 +1143,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               fields: {
-                name: { stringValue: cleanName || 'Anonymous' },
+                name: { stringValue: cleanName },
                 wish: { stringValue: cleanWish },
                 approved: { booleanValue: true },
                 createdAt: { integerValue: String(Date.now()) },
