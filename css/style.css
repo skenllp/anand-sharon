@@ -1251,7 +1251,7 @@ img, svg {
   position: relative;
   flex: 0 0 250px;
   width: 250px;
-  height: 440px;
+  aspect-ratio: 9 / 16;
   border-radius: 22px;
   overflow: hidden;
   padding: 3px;
@@ -1293,8 +1293,8 @@ img, svg {
 
 .event-video-wrap video {
   opacity: 0;
-  object-fit: contain;
-  background: #000;
+  object-fit: cover;
+  background: transparent;
   transition: opacity .5s ease, transform .6s ease;
 }
 

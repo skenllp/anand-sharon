@@ -145,10 +145,13 @@ const SITE_CONFIG = {
         start: '15:30',
         end: '17:00',
       },
-      venue: null, // Set { name, area, full } once church name is confirmed
-      venuePendingText: 'Church venue awaiting confirmation.',
+      venue: {
+        name: "St. Teresa's Monastery Roman Catholic Church",
+        area: '',
+        full: "St. Teresa's Monastery Roman Catholic Church",
+      },
       venueImage: 'images/events/christian-church.webp',
-      venueImageAlt: 'Christian Wedding Ceremony church venue',
+      venueImageAlt: "St. Teresa's Monastery Roman Catholic Church",
       mapUrl: 'https://share.google/PBHYbjsV910EuMS0o',
       directionsUrl: 'https://share.google/PBHYbjsV910EuMS0o',
       embedMapUrl: null,
