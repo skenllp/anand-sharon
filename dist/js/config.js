@@ -171,8 +171,13 @@ const SITE_CONFIG = {
         iso: '2027-01-10',
         label: 'Sunday, 10 January 2027',
       },
-      time: null,
-      timePendingText: 'Time to be announced.',
+      time: {
+        label: 'Reception',
+        range: '6:30 PM',
+        display: '6:30 PM onwards',
+        start: '18:30',
+        end: '21:30',
+      },
       venue: {
         name: 'The Podium, Alfa Horizon',
         area: 'Vallarpadam, Kochi',
