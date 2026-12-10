@@ -191,19 +191,8 @@ const SITE_CONFIG = {
     },
   ],
 
-  /* ---- Animated Photo Wall (all 9 original photographs) ----------------- */
+  /* ---- Animated Photo Wall (all original photographs) ------------------- */
   gallery: [
-    {
-      src: 'images/couple/sharon-800.webp',
-      large: 'images/couple/sharon-1400.webp',
-      alt: 'Sharon walking barefoot along the shoreline in a yellow dress at golden hour',
-      size: 'sm',
-      enter: 'up',
-      speed: '0.04',
-      rot: '-1.8deg',
-      nudgeY: '10px',
-      delay: '0.2s',
-    },
     {
       src: 'images/couple/collage-forever-800.webp',
       large: 'images/couple/collage-forever-1400.webp',
